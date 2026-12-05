@@ -938,14 +938,6 @@ border-radius: 8px 8px 0 0 !important;
 font-size: 0.85rem;
 }
 
-.product-card img {
-height: 150px !important; /* Recorta la altura del contenedor de la foto */
-object-fit: cover !important;
-object-position: center !important;
-transform: scale(1.08) !important; /* Zoom sutil para eliminar bordes vacíos */
-}
-
-
 .product-info {
 padding: 0.4rem 0.5rem !important; /* Reduce los espacios vacíos arriba y abajo del texto */
 }
@@ -2100,6 +2092,32 @@ html, body {
 
 input, select, textarea {
     font-size: 16px !important;
+}
+/* --- CLAVAR FOTOS EN TARJETAS (SIN MOVIMIENTO VERTICAL NI ZOOM) --- */
+.product-gallery-wrapper {
+    position: relative !important;
+    overflow: hidden !important;
+    height: 170px !important;
+    touch-action: pan-y !important;
+}
+
+.product-gallery {
+    display: flex !important;
+    overflow: hidden !important;
+    height: 100% !important;
+    touch-action: pan-y !important;
+}
+
+.product-gallery img {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 170px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    transform: none !important;
+    touch-action: pan-y !important;
+    pointer-events: auto;
 }
 </style>
     
