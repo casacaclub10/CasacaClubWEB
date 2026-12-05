@@ -2399,9 +2399,9 @@ GUÍA DE TALLES - JUGADOR/FAN/RETRO 🔍
         <div class="qv-details">
             <span class="qv-badge" id="qv-badge">VERSIÓN JUGADOR</span>
             <h3 class="qv-title" id="qv-title">Producto</h3>
-            <div class="qv-price-card" id="qv-price-card">$0 <small>ARS (con tarjeta)</small></div>
             <div class="qv-price-cash" id="qv-price-cash">$0 <small>ARS (efectivo/transferencia)</small></div>
-
+            <div class="qv-price-card" id="qv-price-card">$0 <small>ARS (con tarjeta)</small></div>
+           
             <div class="qv-label">Talle: <span id="qv-selected-size-label">M</span></div>
             <div class="qv-sizes" id="qv-sizes"></div>
 
@@ -2683,8 +2683,8 @@ ${(product.images || [product.image]).map((img, idx) => `
 
                     <div class="product-info">
                 <h3 class="product-title">${product.title}</h3>
-                <div class="price-card">$${getCardPrice(product.price).toLocaleString('es-AR')} <small class="currency">ARS</small> <span class="pay-tag">(con tarjeta)</span></div>
                 <div class="price-cash">$${product.price.toLocaleString('es-AR')} <small class="currency">ARS</small> <span class="pay-tag">(efectivo/transferencia)</span></div>
+                <div class="price-card">$${getCardPrice(product.price).toLocaleString('es-AR')} <small class="currency">ARS</small> <span class="pay-tag">(con tarjeta)</span></div>
                 <button type="button" class="add-to-cart" onclick="openQuickView(${product.id})">Comprar</button>
             </div> 
 
