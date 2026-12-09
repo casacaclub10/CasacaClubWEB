@@ -2709,7 +2709,7 @@ function renderProducts(filter) {
 
                    <div class="product-gallery-wrapper">
                    <span class="tag-player">${(product.badge || 'VERSIÓN JUGADOR').toUpperCase()}</span>
-${product.discount > 0 ? <span class="tag-discount">-${product.discount}% OFF</span> : ''}
+${product.discount > 0 ? `<span class="tag-discount">-${product.discount}% OFF</span>` : ''}
 <button type="button" class="gallery-arrow prev" onclick="scrollGallery(this, -1)">❮</button>
 <div class="product-gallery">
 ${(product.images || [product.image]).map((img, idx) => `
