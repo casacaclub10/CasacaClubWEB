@@ -2135,6 +2135,30 @@ input, select, textarea {
     line-height: 1.25 !important;
     opacity: 0.85 !important;
 }        
+/* --- ETIQUETA DE OFERTA ARRIBA A LA DERECHA Y PRECIO TACHADO --- */
+.tag-discount {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: #1B4332;
+    color: #FAF6EE;
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    z-index: 5;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.old-price {
+    text-decoration: line-through;
+    color: #7A6A58;
+    font-size: 13px;
+    font-weight: 500;
+    margin-right: 4px;
+}
 </style>
     
 
@@ -2436,7 +2460,7 @@ GUÍA DE TALLES - JUGADOR/FAN/RETRO 🔍
     <script>
 
         const products = [
-    { id: 1, category: 'camiseta', title: 'Ajax titular', price: 50000, images: ['ajaxtit.jpeg', 'ajaxATRAS.jpeg', 'escudoajax.jpeg'], sizes: ['XL', 'XXL'], badge: 'VERSIÓN JUGADOR' },
+    { id: 1, category: 'camiseta', title: 'Ajax titular', price: 50000, discount: 10, images: ['ajaxtit.jpeg', 'ajaxATRAS.jpeg', 'escudoajax.jpeg'], sizes: ['XL', 'XXL'], badge: 'VERSIÓN JUGADOR' },
     { id: 2, category: 'camiseta', title: 'Argentina titular', price: 47000, images: ['argentinatit.jpeg', 'escudoargtit.jpeg'], sizes: ['M'], badge: 'VERSIÓN JUGADOR' },
     { id: 4, category: 'camiseta', title: 'Bélgica titular', price: 47000, images: ['belgicatit.jpeg', 'belgicaATRAS.jpeg', 'escudobelgica.jpeg'], sizes: ['L'], badge: 'VERSIÓN JUGADOR' },
     { id: 6, category: 'camiseta', title: 'Botafogo alternativa', price: 50000, images: ['botafogosup.jpeg', 'botafogoATRAS.jpeg', 'escudobotafogo.jpeg'], sizes: ['L'], badge: 'VERSIÓN JUGADOR' },
@@ -2685,7 +2709,7 @@ function renderProducts(filter) {
 
                    <div class="product-gallery-wrapper">
                    <span class="tag-player">${(product.badge || 'VERSIÓN JUGADOR').toUpperCase()}</span>
-
+${product.discount > 0 ? <span class="tag-discount">-${product.discount}% OFF</span> : ''}
 <button type="button" class="gallery-arrow prev" onclick="scrollGallery(this, -1)">❮</button>
 <div class="product-gallery">
 ${(product.images || [product.image]).map((img, idx) => `
@@ -2699,8 +2723,16 @@ ${(product.images || [product.image]).map((img, idx) => `
 
                     <div class="product-info">
                 <h3 class="product-title">${product.title}</h3>
-                <div class="price-cash">$${product.price.toLocaleString('es-AR')} <small class="currency">ARS</small> <span class="pay-tag">(efectivo/transferencia)</span></div>
-                <div class="price-card">$${getCardPrice(product.price).toLocaleString('es-AR')} <small class="currency">ARS</small> <span class="pay-tag">(con tarjeta)</span></div>
+                ${(() => {
+    const finalCash = getDiscountedPrice(product.price, product.discount);
+    const baseCard = getCardPrice(product.price);
+    const finalCard = getDiscountedPrice(baseCard, product.discount);
+    const oldPriceHtml = product.discount > 0 ? `<span class="old-price">$${product.price.toLocaleString('es-AR')}</span> ` : '';
+    return `
+        <div class="price-cash">${oldPriceHtml}$${finalCash.toLocaleString('es-AR')} <small class="currency">ARS</small> <span class="pay-tag">(efectivo/transferencia)</span></div>
+        <div class="price-card">$${finalCard.toLocaleString('es-AR')} <small class="currency">ARS</small> <span class="pay-tag">(con tarjeta)</span></div>
+    `;
+})()}
                 <button type="button" class="add-to-cart" onclick="openQuickView(${product.id})">Comprar</button>
             </div> 
 
@@ -2731,8 +2763,7 @@ const selectedSizeBtn = cardInfo.querySelector('.size-btn.selected');
 
 const selectedSize = selectedSizeBtn ? selectedSizeBtn.innerText : 'S';
 
-cart.push({ ...product, selectedSize });
-
+cart.push({ ...product, price: getDiscountedPrice(product.price, product.discount), selectedSize });
 if (typeof updateCartUI === 'function') {
 updateCartUI();
 }
@@ -2746,7 +2777,10 @@ let qvCurrentProduct = null;
 let qvSelectedSize = 'M';
 let qvQuantity = 1;
 let selectedPaymentMethod = 'cash'; // 'cash' = Efectivo/Transferencia | 'card' = Tarjeta
-
+function getDiscountedPrice(price, discount) {
+    if (!discount || discount <= 0) return price;
+    return Math.round((price * (1 - discount / 100)) / 100) * 100; // redondea al centenar más cercano para que quede prolijo en pesos
+}
 function getCardPrice(cashPrice) {
     const priceMap = {
         45000: 49000,
@@ -2782,9 +2816,10 @@ function openQuickView(productId) {
     document.getElementById('qv-img').src = mainImg;
     document.getElementById('qv-badge').innerText = (product.badge || 'VERSIÓN JUGADOR').toUpperCase();
     document.getElementById('qv-title').innerText = product.title;
-    const cardPrice = getCardPrice(product.price);
-    document.getElementById('qv-price-card').innerHTML = '$' + cardPrice.toLocaleString('es-AR') + ' <small>ARS (con tarjeta)</small>';
-    document.getElementById('qv-price-cash').innerHTML = '$' + product.price.toLocaleString('es-AR') + ' <small>ARS (efectivo/transferencia)</small>'; 
+    const finalCash = getDiscountedPrice(product.price, product.discount);
+const finalCard = getDiscountedPrice(getCardPrice(product.price), product.discount);
+document.getElementById('qv-price-cash').innerHTML = (product.discount > 0 ? `<span class="old-price">$${product.price.toLocaleString('es-AR')}</span> ` : '') + '$' + finalCash.toLocaleString('es-AR') + ' <small>ARS (efectivo/transferencia)</small>';
+document.getElementById('qv-price-card').innerHTML = '$' + finalCard.toLocaleString('es-AR') + ' <small>ARS (con tarjeta)</small>';
 
     const allSizes = ['S', 'M', 'L', 'XL', 'XXL'];
     const availableSizes = product.sizes || allSizes;
@@ -2823,8 +2858,7 @@ function confirmQuickAddToCart() {
     if (!qvCurrentProduct) return;
 
     for (let i = 0; i < qvQuantity; i++) {
-        cart.push({ ...qvCurrentProduct, selectedSize: qvSelectedSize });
-    }
+cart.push({ ...qvCurrentProduct, price: getDiscountedPrice(qvCurrentProduct.price, qvCurrentProduct.discount), selectedSize: qvSelectedSize });    }
 
     if (typeof updateCartUI === 'function') {
         updateCartUI();
